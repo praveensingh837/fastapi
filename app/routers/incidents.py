@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Incident
+from ..models import Incident, Agent
 from ..schemas import IncidentCreate, IncidentResponse, IncidentUpdate
 from sqlalchemy import select
 
@@ -15,16 +15,18 @@ router = APIRouter(
 def create_incident(
         incident: IncidentCreate ,
         db: Session = Depends(get_db)
-):
-    #mistake
-    # data = {
-    #     "title" : incident.title,
-    #     "description" : incident.description,
-    #     "severity" : incident.severity,
-    #     "status" : incident.status
-    #         }
-    
-    db_incident = Incident(**incident.model_dump())
+    ):
+    db_incident = Incident(**incident.model_dump(exclude={"agent_id"}))
+
+    if incident.agent_id is not None:
+        agent_data = db.get(Agent, incident.agent_id) 
+        if agent_data is None:
+            raise HTTPException(
+                status_code=404,
+                detail= "Agent not found"
+            )
+        db_incident.agent = agent_data
+        
     db.add(db_incident)
     db.commit()
     db.refresh(db_incident)
