@@ -32,11 +32,9 @@ class AgentCreate(BaseModel):
 
 class AgentResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-
     id:int
     name: str
     email: str
-
 
 class AgentWithIncidentsResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -44,3 +42,12 @@ class AgentWithIncidentsResponse(BaseModel):
     name: str
     email: str
     incidents: list[IncidentResponse]
+
+class IncidentWithAgentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    title: str
+    description: str
+    severity: int
+    status: str
+    agent: AgentResponse | None
